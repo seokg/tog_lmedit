@@ -1,3 +1,4 @@
+import torch
 from torch import nn
 
 face_pool = nn.AdaptiveAvgPool2d((256, 256))
@@ -17,18 +18,11 @@ def render_stylegan_pool(G_synthesis, ws, pool=face_pool):
 
 
 def load_old_G(opts, ckpt="./pretrained_models/stylegan2-ffhq-config-f.pkl"):
-    import pickle
+    import legacy
+    import dnnlib
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    with dnnlib.util.open_url(ckpt) as f:
+        G = legacy.load_network_pkl(f)['G_ema'].to(device) # type: ignore
+    return G.float()
 
-    with open(ckpt, "rb") as f:
-        old_G = pickle.load(f)["G_ema"].to("cuda:0").eval()
-        old_G = old_G.float()
-    return old_G
 
-
-def load_SG3(opts):
-    import pickle
-
-    ckpt = "./pretrained_models/stylegan3-r-ffhq-1024x1024.pkl"
-    with open(ckpt, "rb") as f:
-        G = pickle.load(f)["G_ema"].to("cuda:0").eval()  # torch.nn.Module
-    return G

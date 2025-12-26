@@ -30,12 +30,12 @@ DEBUG = False
 def main(
     save_dir="output_reenact_spv",
     save_ckpt_G="ckpt_video_G_tune",
-    video_dir="./data/CREMA-D-1001_DFA_ANG_XX_30.mp4",
+    video_dir="./video/video.mp4",
     device="cuda:0",
     edit_scale=2,
     edit_type="all",
-    ckpt_path="./ckpt_reenact_spv/baseline/2023-10-25-07-38-50/best.pth",
-    is_pti=True,
+    ckpt_path="./pretrained_models/latent2lmsv2.pth",
+    is_pti=False,
     is_mask_bg=False,
     max_frames=300,
     radius=20,
@@ -296,6 +296,18 @@ def main(
         print("skip saving ws.pt")
     bs = ws.size(0)
 
+    # generate video
+    print("generating video ...")
+    inverted_video = []
+    for index, w in tqdm(enumerate(ws[0]), total=ws[0].size(0)):
+        with torch.no_grad():
+            tensor_image = render_stylegan(G_synthesis, w[None].to(device))
+            pil_image = tensor2pil(tensor_image.cpu())
+            inverted_video.append(pil_image)
+    inverted_video = np.stack(inverted_video)
+    mp.write_video(os.path.join(f"{save_dir}", "inverted.mp4"), inverted_video, fps=fps)
+    print("generating video done ...")
+
     ### VPTI
     if is_pti:
         # import pdb; pdb.set_trace()
@@ -328,7 +340,7 @@ def main(
 
     ### editing directions ---------------------
     ws_edits = {}
-    ws_edits_ = torch.load("./src/edit_dir/edits_final.pth")
+    ws_edits_ = torch.load("./pretrained_models/edits.pth")
     for k, v in ws_edits_.items():
         if k in ["angry", "contempt", "disgust", "sad", "surprise", "happy", "fear"]:
             print(k, v.shape)

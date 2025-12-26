@@ -4,6 +4,11 @@ Official implementation of Emotion Manipulation for Talking-head Videos via Faci
 [project page](https://lmedit.github.io) / [paper](https://www.dropbox.com/scl/fi/intvmwrhcdd4aowaw14ti/preprint_LMEDIT.pdf?rlkey=7zflk567k2d8tgua1kz6vpipx&e=1&dl=0)
 
 
+# TODO
+- [x] initial commit
+- [ ] upload latent editing direction
+- [ ] upload image manipulation and video reenactment pipeline
+
 # Installation
 
 1. Clone the repository 
@@ -33,21 +38,28 @@ cd ..
 3. Environmenet setup
 * Use the following docker image
 ```
-vessl-ai/ngc-pytorch-kernel:23.03-py3-202304201409
+seokg1023/audio2style:0.1
 ```
+* Build the docker container service using docker-compose
+```bash
+docker-compose up -d tog_lmedit
+```
+
+* Attach to the container
+```bash
+docker exec -it tog_lmedit /bin/bash 
+```
+
 * Install python packages
 ```bash
-pip install -r requirements.txt
-pip install cmake dlib
-apt install ffmpeg
-pip install torch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1
+bash script/install.sh
 ```
 
 # Inference 
 * Run emotion manipulation
 ```bash
 CKPT_PATH="./pretrained_models/pretrain/best.pth" # setting up dirs
-VIDEO_DIR="./video" # directory containing the videos
+VIDEO_DIR="./video/m03.mp4" # directory containing the videos
 SAVE_DIR="./output" 
 python ./pipelines/emotion_manipulation.py \
 --edit_scale 3 \
@@ -64,6 +76,13 @@ python ./pipelines/emotion_manipulation.py \
 export CUDA_HOME=/usr/local/cuda-12.1
 export PATH="/usr/local/cuda-12.1/bin/:$PATH"
 export LD_LIBRARY_PATH="/usr/local/cuda-12.1/lib64:$LD_LIBRARY_PATH"
+
+
+
+export CUDA_HOME=/usr/local/cuda
+export PATH="/usr/local/cuda/bin/:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda/lib64:$LD_LIBRARY_PATH"
+
 
 cp cpp_extension.py /usr/local/lib/python3.8/dist-packages/torch/utils/cpp_extension.py
 ```

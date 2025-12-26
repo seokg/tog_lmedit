@@ -1,24 +1,16 @@
+numpy>=1.20.0,<2.0.0
 resampy
-protobuf # ==3.20.*
+protobuf==3.20.*
 scipy
-python_speech_features
 tqdm
 mediapy
-# tensorflow-gpu==1.15.2
 librosa
-wandb
-trimesh
-dominate
-kornia
-# dlib
 fire
 imageio[ffmpeg]
 einops
-clean-fid
-# opencv-python==4.8.0.74
 face-alignment==1.4.1
 einops
 yacs
 lpips
-tensorflow==1.15.2
-tensorboard
+# tensorflow-gpu==1.15.5
+tensorflow

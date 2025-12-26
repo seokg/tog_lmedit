@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  tog_lmedit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tog_lmedit
+    runtime: nvidia
+    volumes:
+      - .:/workspace
+      - ./video:/workspace/video
+      - ./output:/workspace/output
+      - ./pretrained_models:/workspace/pretrained_models
+    working_dir: /workspace
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+

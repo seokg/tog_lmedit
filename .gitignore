@@ -210,3 +210,5 @@ pretrained_models/
 *.pth
 *.tar
 *.tar.gz
+ckpt*
+output/
